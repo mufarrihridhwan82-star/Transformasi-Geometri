@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab Transformasi Geometri - Kelas 9</title>
+<style>
+:root{--bg:#eaf1f5;--card:#fff;--ink:#14263a;--mut:#5b6b7b;--line:#cfdae3;--grid:#dbe5ec;--axis:#14263a;--a:#1f6fd6;--b:#e8710a;--ok:#13875a;--bad:#c0392b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1822;--card:#16232f;--ink:#e6eef5;--mut:#9fb0bf;--line:#2a3b4a;--grid:#223341;--axis:#e6eef5;--a:#5aa2ff;--b:#ffa04d;--ok:#4fd1a0;--bad:#ff7b6b}}
+:root[data-theme="dark"]{--bg:#0e1822;--card:#16232f;--ink:#e6eef5;--mut:#9fb0bf;--line:#2a3b4a;--grid:#223341;--axis:#e6eef5;--a:#5aa2ff;--b:#ffa04d;--ok:#4fd1a0;--bad:#ff7b6b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif}
+header{padding:18px 16px 4px;max-width:1180px;margin:auto}
+h1{font-size:1.6rem;margin:0 0 2px;letter-spacing:-.01em}
+header p{margin:0;color:var(--mut)}
+main{max-width:1180px;margin:auto;padding:12px 16px 24px;display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:960px){main{grid-template-columns:minmax(0,1fr) 420px;align-items:start}.stage{position:sticky;top:10px}}
+.stage,.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.card{margin-bottom:12px}.card:last-child{margin-bottom:0}
+h2{font-size:1.05rem;margin:0 0 8px}
+canvas{display:block;width:100%;touch-action:none;border:1px solid var(--line);border-radius:6px;cursor:crosshair}
+.tg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:.95rem}
+.tg label{display:flex;align-items:center;gap:6px;min-height:32px}
+#msg{min-height:1.4em;margin:6px 0 0;color:var(--bad);font-weight:600}
+button,select,input[type=text],input[type=number]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:44px}
+input[type=text],input[type=number]{width:84px}
+button{cursor:pointer;font-weight:600}
+button:hover{border-color:var(--mut)}
+button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+button.go{background:var(--a);color:#fff;border-color:var(--a)}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.tabs,.row,.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tabs button{flex:1}
+.pp{margin-top:10px;display:grid;gap:8px}
+.pp[hidden],[hidden]{display:none!important}
+.f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.f span{min-width:1.6rem;color:var(--mut)}
+input[type=range]{flex:1;min-width:120px}
+#tbl{display:grid;gap:6px;margin:8px 0}
+#tbl .row b{width:1.4rem;color:var(--a)}
+.x{padding:4px 10px;min-height:40px}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:600}
+.ib{color:var(--a);font-weight:700}.ia{color:var(--b);font-weight:700}
+.note{color:var(--mut);font-size:.92rem;margin:4px 0}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+pre{margin:6px 0;padding:8px;background:var(--bg);border-radius:6px;white-space:pre-wrap;font:.9rem/1.5 ui-monospace,Menlo,Consolas,monospace}
+.qp{display:grid;gap:10px}
+.qmode .cfg{display:none}body:not(.qmode) .qp{display:none}
+footer{text-align:center;color:var(--mut);padding:8px 16px 20px;font-size:.9rem}
+</style></head>
+<body>
+<header><h1>Lab Transformasi Geometri - Kelas 9</h1>
+<p>Geser bangun biru di grafik atau ketik koordinatnya. Bayangan oranye berubah seketika.</p></header>
+<main>
+<section class="stage">
+<canvas id="cv" aria-label="Bidang koordinat Kartesius"></canvas>
+<div class="tg">
+<label><input type="checkbox" id="tgGrid" checked> Grid</label>
+<label><input type="checkbox" id="tgLabel" checked> Label titik</label>
+<label><input type="checkbox" id="tgSnap" checked> Tempel ke grid</label>
+<label><input type="checkbox" id="tgFor" checked> Rumus</label></div>
+<p id="msg" role="status"></p>
+</section>
+<section class="panel">
+
+<div class="card cfg"><h2>Bangun asli</h2>
+<div class="row"><button data-shape="segitiga">Segitiga</button><button data-shape="segiempat">Segi empat</button><button data-shape="bebas">Bangun bebas</button></div>
+<div id="tbl"></div>
+<div class="row"><button id="add">+ Tambah titik</button><button id="undo">Undo</button><button id="reset">Reset</button><button id="clear">Hapus semua titik</button></div>
+</div>
+
+<div class="card cfg"><h2>Transformasi</h2>
+<div class="tabs"><button data-mode="translasi">Translasi</button><button data-mode="refleksi">Refleksi</button><button data-mode="rotasi">Rotasi</button><button data-mode="dilatasi">Dilatasi</button></div>
+
+<div class="pp" data-m="translasi">
+<div class="f"><span>a</span><input type="range" data-p="a" min="-10" max="10" step="1"><input type="number" data-p="a" step="any"></div>
+<div class="f"><span>b</span><input type="range" data-p="b" min="-10" max="10" step="1"><input type="number" data-p="b" step="any"></div>
+<p class="note">a = geser mendatar, b = geser tegak. Seret bayangan di grafik untuk mengubah a dan b.</p></div>
+
+<div class="pp" data-m="refleksi">
+<select data-p="refl" aria-label="Cermin"><option value="x">Sumbu-x (y = 0)</option><option value="y">Sumbu-y (x = 0)</option><option value="yx">Garis y = x</option><option value="ymx">Garis y = −x</option><option value="h">Garis x = h</option><option value="k">Garis y = k</option></select>
+<div class="f rh"><span>h</span><input type="number" data-p="h" step="any"></div>
+<div class="f rk"><span>k</span><input type="number" data-p="k" step="any"></div>
+<p class="note">Untuk garis x = h atau y = k, seret titik hijau di grafik.</p></div>
+
+<div class="pp" data-m="rotasi">
+<div class="f"><span>Pusat</span>x <input type="number" data-p="rcx" step="any"> y <input type="number" data-p="rcy" step="any"></div>
+<div class="chips"><button data-deg="90">90°</button><button data-deg="180">180°</button><button data-deg="270">270°</button><button data-deg="-90">−90°</button></div>
+<div class="f"><span>Sudut</span><input type="number" data-p="deg" step="any"> °</div>
+<p class="note">Sudut positif berlawanan arah jarum jam. Seret titik pusat di grafik.</p></div>
+
+<div class="pp" data-m="dilatasi">
+<div class="f"><span>Pusat</span>x <input type="number" data-p="dcx" step="any"> y <input type="number" data-p="dcy" step="any"></div>
+<div class="f"><span>k</span><input type="range" data-p="f" min="-4" max="4" step="0.5"><input type="text" inputmode="decimal" data-p="f" aria-label="Faktor skala"></div>
+<p class="note">k boleh negatif atau pecahan, misalnya 1/2. k tidak boleh 0.</p></div>
+</div>
+
+<div class="card cfg"><h2>Hasil</h2>
+<div id="res"></div>
+<div class="row" style="margin-top:8px"><button class="go" id="compose">Jadikan bayangan sebagai bangun asli</button></div>
+<div id="frm"></div>
+<div id="sif" class="note"></div>
+</div>
+
+<div class="card cfg"><h2>Coba tebak dulu</h2>
+<div class="f"><select id="gsel" aria-label="Titik"></select>′ x <input type="text" inputmode="decimal" id="gx"> y <input type="text" inputmode="decimal" id="gy"><button id="gok">Cek jawaban</button></div>
+<p id="gfb" class="note" role="status"></p></div>
+
+<div class="card cfg"><h2>Mode tantangan</h2>
+<p class="note">5 soal acak. Tentukan koordinat bayangan dari bangun di grafik.</p>
+<button class="go" id="qstart">Mulai tantangan</button></div>
+
+<div class="card qp"><h2 id="qh">Soal</h2>
+<p id="qtext"></p>
+<div class="f"><span id="qlab">A′</span>x <input type="text" inputmode="decimal" id="qx"> y <input type="text" inputmode="decimal" id="qy"><button class="go" id="qchk">Periksa</button></div>
+<p id="qfb" role="status"></p>
+<div class="row"><button id="qnext" hidden>Soal berikutnya</button><button id="qexit">Kembali ke lab</button></div></div>
+
+</section></main>
+<footer>Dibuat untuk pembelajaran Matematika SMP</footer>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const cv=$('#cv'),cx=cv.getContext('2d'),L='ABCDEF';
+const DEF={segitiga:[[1,1],[4,1],[1,3]],segiempat:[[1,1],[5,1],[5,3],[1,3]],bebas:[[1,1],[4,1],[2,4]]};
+const mk=n=>DEF[n].map(p=>({x:p[0],y:p[1]}));
+const S={shape:'segitiga',pts:mk('segitiga'),mode:'translasi',a:3,b:-2,refl:'x',h:2,k:2,rcx:0,rcy:0,deg:90,dcx:0,dcy:0,f:2};
+let hist=[],Q=null,D=null;
+
+/* ===== FUNGSI MATEMATIKA (terpisah dari tampilan) ===== */
+// P = objek parameter (S atau parameter soal)
+function tf(p,P){
+ if(P.mode=='translasi')return{x:p.x+P.a,y:p.y+P.b};
+ if(P.mode=='refleksi'){
+  if(P.refl=='x')return{x:p.x,y:-p.y};
+  if(P.refl=='y')return{x:-p.x,y:p.y};
+  if(P.refl=='yx')return{x:p.y,y:p.x};
+  if(P.refl=='ymx')return{x:-p.y,y:-p.x};
+  if(P.refl=='h')return{x:2*P.h-p.x,y:p.y};
+  return{x:p.x,y:2*P.k-p.y}}
+ if(P.mode=='rotasi'){
+  const r=P.deg*Math.PI/180,c=Math.cos(r),s=Math.sin(r),dx=p.x-P.rcx,dy=p.y-P.rcy;
+  return{x:P.rcx+dx*c-dy*s,y:P.rcy+dx*s+dy*c}}
+ return{x:P.dcx+P.f*(p.x-P.dcx),y:P.dcy+P.f*(p.y-P.dcy)}}
+const T=p=>tf(p,S);
+const area=ps=>ps.length<3?0:Math.abs(ps.reduce((s,p,i)=>{const q=ps[(i+1)%ps.length];return s+p.x*q.y-q.x*p.y},0))/2;
+const peri=ps=>ps.length<2?0:ps.reduce((s,p,i)=>{const q=ps[(i+1)%ps.length];return s+Math.hypot(p.x-q.x,p.y-q.y)},0);
+const fmt=n=>{n=Math.round(n*100)/100;if(Object.is(n,-0))n=0;return String(n).replace('.',',').replace('-','−')};
+const sg=v=>v<0?'('+fmt(v)+')':fmt(v);
+const num=s=>{s=String(s).trim().replace(',','.');const m=s.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);if(m)return +m[2]==0?NaN:m[1]/m[2];return s===''?NaN:Number(s)};
+const pt=(p,q)=>`(${fmt(p)}, ${fmt(q)})`;
+
+/* ===== TAMPILAN CANVAS ===== */
+let W=600,u=27;
+const sx=x=>W/2+x*u,sy=y=>W/2-y*u,wx=v=>(v-W/2)/u,wy=v=>(W/2-v)/u;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function fit(){const w=Math.min(cv.parentElement.clientWidth-24,720),d=devicePixelRatio||1;
+ cv.style.height=w+'px';cv.width=w*d;cv.height=w*d;cx.setTransform(d,0,0,d,0,0);W=w;u=w/22;draw()}
+function ln(a,b,col,dash,w){cx.beginPath();cx.setLineDash(dash||[]);cx.strokeStyle=col;cx.lineWidth=w||1.4;cx.moveTo(sx(a.x),sy(a.y));cx.lineTo(sx(b.x),sy(b.y));cx.stroke();cx.setLineDash([])}
+function arrow(a,b,col){ln(a,b,col,null,2.2);const t=Math.atan2(-(b.y-a.y),b.x-a.x),X=sx(b.x),Y=sy(b.y);
+ cx.fillStyle=col;cx.beginPath();cx.moveTo(X,Y);cx.lineTo(X-10*Math.cos(t-.4),Y-10*Math.sin(t-.4));cx.lineTo(X-10*Math.cos(t+.4),Y-10*Math.sin(t+.4));cx.fill()}
+function poly(ps,col,suf){
+ if(!ps.length)return;
+ cx.beginPath();ps.forEach((p,i)=>i?cx.lineTo(sx(p.x),sy(p.y)):cx.moveTo(sx(p.x),sy(p.y)));
+ if(ps.length>2){cx.closePath();cx.globalAlpha=.16;cx.fillStyle=col;cx.fill();cx.globalAlpha=1}
+ cx.strokeStyle=col;cx.lineWidth=2.4;cx.lineJoin='round';cx.stroke();
+ ps.forEach((p,i)=>{cx.fillStyle=col;cx.beginPath();cx.arc(sx(p.x),sy(p.y),5,0,7);cx.fill();
+  if($('#tgLabel').checked){cx.font='700 '+Math.max(13,u*.6)+'px system-ui';cx.textAlign='left';cx.textBaseline='bottom';cx.fillText(L[i]+suf,sx(p.x)+7,sy(p.y)-5)}})}
+function mark(x,y,col,txt){cx.beginPath();cx.arc(sx(x),sy(y),8,0,7);cx.fillStyle=css('--card');cx.fill();cx.strokeStyle=col;cx.lineWidth=2.4;cx.stroke();
+ cx.beginPath();cx.arc(sx(x),sy(y),2.5,0,7);cx.fillStyle=col;cx.fill();
+ if(txt){cx.font='600 '+Math.max(12,u*.5)+'px system-ui';cx.textAlign='left';cx.textBaseline='top';cx.fillText(txt,sx(x)+10,sy(y)+4)}}
+
+function draw(){
+ const C={grid:css('--grid'),axis:css('--axis'),a:css('--a'),b:css('--b'),mut:css('--mut'),ok:css('--ok'),card:css('--card')};
+ cx.clearRect(0,0,W,W);cx.fillStyle=C.card;cx.fillRect(0,0,W,W);
+ if($('#tgGrid').checked){cx.strokeStyle=C.grid;cx.lineWidth=1;cx.beginPath();
+  for(let i=-10;i<=10;i++){cx.moveTo(sx(i),sy(-10.5));cx.lineTo(sx(i),sy(10.5));cx.moveTo(sx(-10.5),sy(i));cx.lineTo(sx(10.5),sy(i))}cx.stroke()}
+ cx.strokeStyle=C.axis;cx.lineWidth=1.6;cx.beginPath();cx.moveTo(sx(-10.5),sy(0));cx.lineTo(sx(10.5),sy(0));cx.moveTo(sx(0),sy(-10.5));cx.lineTo(sx(0),sy(10.5));cx.stroke();
+ cx.fillStyle=C.mut;cx.font=Math.max(10,u*.45)+'px system-ui';
+ for(let i=-10;i<=10;i++){if(!i)continue;cx.textAlign='center';cx.textBaseline='top';cx.fillText(i,sx(i),sy(0)+3);cx.textAlign='right';cx.textBaseline='middle';cx.fillText(i,sx(0)-4,sy(i))}
+ cx.textAlign='right';cx.textBaseline='top';cx.fillText('0',sx(0)-4,sy(0)+3);
+ cx.textAlign='left';cx.textBaseline='bottom';cx.fillText('x',sx(10.2),sy(0)-4);cx.textAlign='left';cx.textBaseline='top';cx.fillText('y',sx(0)+5,sy(10.3));
+ const P=Q?Q.P:S,pts=Q?Q.pts:S.pts,show=!Q||Q.done,im=pts.map(p=>tf(p,P));
+ if(show&&pts.length){const m=P.mode;
+  if(m=='translasi'){pts.forEach((p,i)=>ln(p,im[i],C.mut,[4,4]));
+   const c0={x:avg(pts,'x'),y:avg(pts,'y')},c1={x:avg(im,'x'),y:avg(im,'y')};if(Math.hypot(c1.x-c0.x,c1.y-c0.y)>.1)arrow(c0,c1,C.mut)}
+  if(m=='refleksi'){const r=P.refl;
+   const seg={x:[[-10.5,0],[10.5,0]],y:[[0,-10.5],[0,10.5]],yx:[[-10.5,-10.5],[10.5,10.5]],ymx:[[-10.5,10.5],[10.5,-10.5]],h:[[P.h,-10.5],[P.h,10.5]],k:[[-10.5,P.k],[10.5,P.k]]}[r];
+   ln({x:seg[0][0],y:seg[0][1]},{x:seg[1][0],y:seg[1][1]},C.ok,[8,5],2.4);
+   pts.forEach((p,i)=>ln(p,im[i],C.mut,[3,4]));
+   if(!Q&&r=='h')mark(P.h,7.5,C.ok);if(!Q&&r=='k')mark(7.5,P.k,C.ok)}
+  if(m=='rotasi'){pts.forEach((p,i)=>{ln({x:P.rcx,y:P.rcy},p,C.a,[4,4],1.2);ln({x:P.rcx,y:P.rcy},im[i],C.b,[4,4],1.2)});
+   const d=Math.hypot(pts[0].x-P.rcx,pts[0].y-P.rcy);
+   if(d>.01){const a1=Math.atan2(pts[0].y-P.rcy,pts[0].x-P.rcx),a2=a1+P.deg*Math.PI/180;cx.beginPath();cx.strokeStyle=C.mut;cx.lineWidth=2;cx.arc(sx(P.rcx),sy(P.rcy),Math.min(1.4,d*.6)*u,-a1,-a2,P.deg>0);cx.stroke()}
+   mark(P.rcx,P.rcy,C.axis,'pusat')}
+  if(m=='dilatasi'){pts.forEach((p,i)=>{const q=im[i],far=Math.hypot(q.x-P.dcx,q.y-P.dcy)>Math.hypot(p.x-P.dcx,p.y-P.dcy)?q:p;ln({x:P.dcx,y:P.dcy},far,C.mut,[4,4],1.2);if(P.f<0)ln({x:P.dcx,y:P.dcy},q,C.mut,[4,4],1.2)});
+   mark(P.dcx,P.dcy,C.axis,'pusat')}
+  poly(im,C.b,'′')}
+ poly(pts,C.a,'')}
+const avg=(a,k)=>a.reduce((s,p)=>s+p[k],0)/a.length;
+
+/* ===== INTERAKSI GESER ===== */
+const pos=e=>{const r=cv.getBoundingClientRect();return{x:wx(e.clientX-r.left),y:wy(e.clientY-r.top)}};
+const snp=v=>$('#tgSnap').checked?Math.round(v):Math.round(v*100)/100;
+const cl=v=>Math.max(-10,Math.min(10,v));
+const near=(p,q,r)=>Math.hypot(p.x-q.x,p.y-q.y)<r;
+const inside=(t,ps)=>{let c=false;for(let i=0,j=ps.length-1;i<ps.length;j=i++){const a=ps[i],b=ps[j];if((a.y>t.y)!=(b.y>t.y)&&t.x<(b.x-a.x)*(t.y-a.y)/(b.y-a.y)+a.x)c=!c}return c};
+cv.addEventListener('pointerdown',e=>{
+ if(Q)return;const p=pos(e),R=e.pointerType=='touch'?.9:.6;let d=null;
+ if(S.mode=='rotasi'&&near(p,{x:S.rcx,y:S.rcy},R))d={t:'c',k:['rcx','rcy']};
+ else if(S.mode=='dilatasi'&&near(p,{x:S.dcx,y:S.dcy},R))d={t:'c',k:['dcx','dcy']};
+ else if(S.mode=='refleksi'&&S.refl=='h'&&near(p,{x:S.h,y:7.5},R))d={t:'m',k:'h'};
+ else if(S.mode=='refleksi'&&S.refl=='k'&&near(p,{x:7.5,y:S.k},R))d={t:'m',k:'k'};
+ else{const i=S.pts.findIndex(q=>near(p,q,R));
+  if(i>=0)d={t:'v',i};
+  else if(S.mode=='translasi'&&S.pts.length>2&&inside(p,S.pts.map(q=>T(q))))d={t:'i',a:S.a,b:S.b};
+  else if(S.pts.length>2&&inside(p,S.pts))d={t:'b',s:S.pts.map(q=>({...q}))}}
+ if(!d)return;if(d.t=='v'||d.t=='b')pushH();
+ d.p0=p;D=d;cv.setPointerCapture(e.pointerId);e.preventDefault()});
+cv.addEventListener('pointermove',e=>{
+ if(!D)return;const p=pos(e),dx=p.x-D.p0.x,dy=p.y-D.p0.y;
+ if(D.t=='c'){S[D.k[0]]=cl(snp(p.x));S[D.k[1]]=cl(snp(p.y))}
+ else if(D.t=='m')S[D.k]=cl(snp(D.k=='h'?p.x:p.y));
+ else if(D.t=='v')S.pts[D.i]={x:cl(snp(p.x)),y:cl(snp(p.y))};
+ else if(D.t=='i'){S.a=Math.max(-20,Math.min(20,snp(D.a+dx)));S.b=Math.max(-20,Math.min(20,snp(D.b+dy)))}
+ else S.pts=D.s.map(q=>({x:cl(snp(q.x+dx)),y:cl(snp(q.y+dy))}));
+ sync()});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>D=null));
+
+/* ===== RIWAYAT & TABEL TITIK ===== */
+const say=t=>$('#msg').textContent=t;
+function pushH(){const s=JSON.stringify(S.pts);if(hist[hist.length-1]!==s){hist.push(s);if(hist.length>50)hist.shift()}}
+function build(){
+ $('#tbl').innerHTML=S.pts.map((p,i)=>`<div class="row"><b>${L[i]}</b>x <input type="number" step="any" data-i="${i}" data-c="x"> y <input type="number" step="any" data-i="${i}" data-c="y"><button class="x" data-del="${i}" aria-label="Hapus titik ${L[i]}">✕</button></div>`).join('');
+ $('#gsel').innerHTML=S.pts.map((p,i)=>`<option value="${i}">${L[i]}</option>`).join('');
+ $$('#tbl input').forEach(el=>{el.addEventListener('focus',pushH);el.addEventListener('input',()=>{
+  const v=num(el.value);if(isNaN(v)||v<-10||v>10){say('Koordinat harus berupa angka antara −10 dan 10.');return}
+  say('');S.pts[+el.dataset.i][el.dataset.c]=v;sync()})});
+ $$('[data-del]').forEach(b=>b.onclick=()=>{if(S.pts.length<=3){say('Bangun minimal punya 3 titik. Gunakan Hapus semua titik untuk mulai dari kosong.');return}
+  pushH();S.pts.splice(+b.dataset.del,1);S.shape='bebas';build();sync()});
+ sync()}
+$$('[data-shape]').forEach(b=>b.onclick=()=>{pushH();S.shape=b.dataset.shape;S.pts=mk(S.shape);say('');build()});
+$('#add').onclick=()=>{if(S.pts.length>=6){say('Maksimal 6 titik.');return}pushH();S.pts.push({x:-4,y:-4+S.pts.length});S.shape='bebas';say('');build()};
+$('#undo').onclick=()=>{const s=hist.pop();if(!s){say('Belum ada yang bisa di-undo.');return}S.pts=JSON.parse(s);say('');build()};
+$('#reset').onclick=()=>{pushH();S.pts=mk(S.shape);say('');build()};
+$('#clear').onclick=()=>{pushH();S.pts=[];S.shape='bebas';say('Bangun kosong. Tekan + Tambah titik untuk mulai.');build()};
+$('#compose').onclick=()=>{if(!S.pts.length)return;pushH();S.pts=S.pts.map(p=>{const q=T(p);return{x:Math.round(q.x*100)/100,y:Math.round(q.y*100)/100}});
+ if(S.pts.some(p=>Math.abs(p.x)>10||Math.abs(p.y)>10))say('Sebagian titik berada di luar grafik (di luar −10 sampai 10).');else say('');build()};
+
+/* ===== PARAMETER TRANSFORMASI ===== */
+const RNG={a:[-20,20],b:[-20,20],h:[-10,10],k:[-10,10],rcx:[-10,10],rcy:[-10,10],deg:[-360,360],dcx:[-10,10],dcy:[-10,10],f:[-4,4]};
+$$('[data-p]').forEach(el=>el.addEventListener('input',()=>{
+ const key=el.dataset.p;if(el.tagName=='SELECT'){S[key]=el.value;say('');sync();return}
+ const v=num(el.value),r=RNG[key];
+ if(isNaN(v)||v<r[0]||v>r[1]){say(`Nilai harus berupa angka antara ${r[0]} dan ${r[1]}.`);return}
+ if(key=='f'&&v==0){say('Faktor skala k tidak boleh 0.');return}
+ say('');S[key]=v;sync()}));
+$$('[data-mode]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;say('');sync()});
+$$('[data-deg]').forEach(b=>b.onclick=()=>{S.deg=+b.dataset.deg;sync()});
+$$('.tg input').forEach(el=>el.addEventListener('change',()=>{sync()}));
+
+function sync(){
+ $$('[data-p]').forEach(el=>{if(el.type!='range'&&el===document.activeElement)return;const v=S[el.dataset.p];el.value=el.dataset.p=='f'&&el.type=='text'?String(v).replace('.',','):v});
+ $$('#tbl input').forEach(el=>{if(el===document.activeElement)return;const p=S.pts[+el.dataset.i];if(p)el.value=p[el.dataset.c]});
+ $$('.pp').forEach(d=>d.hidden=d.dataset.m!=S.mode);
+ $$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode==S.mode));
+ $$('[data-shape]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.shape==S.shape));
+ $$('.rh').forEach(d=>d.hidden=S.refl!='h');$$('.rk').forEach(d=>d.hidden=S.refl!='k');
+ if(!Q)renderRes();draw()}
+
+/* ===== PANEL HASIL & PENJELASAN ===== */
+function explain(P,pts){
+ const m=P.mode,d=((P.deg%360)+360)%360,simple=P.rcx==0&&P.rcy==0&&[90,180,270].includes(d);let g;
+ if(m=='translasi')g='(x, y) → (x + a, y + b)   dengan a = '+fmt(P.a)+', b = '+fmt(P.b);
+ else if(m=='refleksi')g={x:'Sumbu-x: (x, y) → (x, −y)',y:'Sumbu-y: (x, y) → (−x, y)',yx:'Garis y = x: (x, y) → (y, x)',ymx:'Garis y = −x: (x, y) → (−y, −x)',h:'Garis x = h: (x, y) → (2h − x, y)   dengan h = '+fmt(P.h),k:'Garis y = k: (x, y) → (x, 2k − y)   dengan k = '+fmt(P.k)}[P.refl];
+ else if(m=='rotasi')g=simple?{90:'Putar 90° pusat O: (x, y) → (−y, x)',180:'Putar 180° pusat O: (x, y) → (−x, −y)',270:'Putar 270° pusat O: (x, y) → (y, −x)'}[d]:`Putar θ = ${fmt(P.deg)}° pusat (${fmt(P.rcx)}, ${fmt(P.rcy)}):\nx′ = p + (x − p)cos θ − (y − q)sin θ\ny′ = q + (x − p)sin θ + (y − q)cos θ`;
+ else g=`(x, y) → (k(x − p) + p, k(y − q) + q)   dengan k = ${fmt(P.f)}, pusat (p, q) = (${fmt(P.dcx)}, ${fmt(P.dcy)})`;
+ const lines=pts.map((p,i)=>{const q=tf(p,P),A=`${L[i]}(${fmt(p.x)}, ${fmt(p.y)})`,R=`${L[i]}′(${fmt(q.x)}, ${fmt(q.y)})`;let s=null;
+  if(m=='translasi')s=`(${fmt(p.x)} + ${sg(P.a)}, ${fmt(p.y)} + ${sg(P.b)})`;
+  else if(m=='refleksi')s={x:`(${fmt(p.x)}, −${sg(p.y)})`,y:`(−${sg(p.x)}, ${fmt(p.y)})`,yx:`(${fmt(p.y)}, ${fmt(p.x)})`,ymx:`(−${sg(p.y)}, −${sg(p.x)})`,h:`(2·${sg(P.h)} − ${sg(p.x)}, ${fmt(p.y)})`,k:`(${fmt(p.x)}, 2·${sg(P.k)} − ${sg(p.y)})`}[P.refl];
+  else if(m=='rotasi'&&simple)s={90:`(−${sg(p.y)}, ${fmt(p.x)})`,180:`(−${sg(p.x)}, −${sg(p.y)})`,270:`(${fmt(p.y)}, −${sg(p.x)})`}[d];
+  else if(m=='dilatasi')s=`(${sg(P.f)}(${fmt(p.x)} − ${sg(P.dcx)}) + ${sg(P.dcx)}, ${sg(P.f)}(${fmt(p.y)} − ${sg(P.dcy)}) + ${sg(P.dcy)})`;
+  return s?`${A} → ${s} = ${R}`:`${A} → ${R}`});
+ return{g,lines}}
+function renderRes(){
+ const pts=S.pts;
+ $('#res').innerHTML=pts.length?`<table><tr><th>Titik</th><th>Asli</th><th>Bayangan</th></tr>${pts.map((p,i)=>{const q=T(p);return`<tr><td>${L[i]}</td><td class="ib">${pt(p.x,p.y)}</td><td class="ia">${L[i]}′${pt(q.x,q.y)}</td></tr>`}).join('')}</table>`:'<p class="note">Belum ada titik.</p>';
+ const on=$('#tgFor').checked&&pts.length;$('#frm').hidden=!on;$('#sif').hidden=!pts.length;
+ if(on){const e=explain(S,pts);$('#frm').innerHTML=`<pre></pre>`;$('#frm pre').textContent=e.g+'\n\n'+e.lines.join('\n')}
+ if(pts.length){const im=pts.map(T),a0=area(pts),a1=area(im);let t;
+  if(S.mode=='dilatasi')t=`Bentuk sama tetapi ukuran berubah (sebangun). Panjang sisi dikali ${fmt(Math.abs(S.f))}, luas dikali k² = ${fmt(S.f*S.f)}.`;
+  else t='Bentuk dan ukuran tetap (kongruen).'+(S.mode=='refleksi'?' Urutan titik terbalik, seperti bayangan di cermin.':S.mode=='rotasi'?' Jarak tiap titik ke pusat tidak berubah.':' Bangun hanya bergeser.');
+  $('#sif').textContent=pts.length>2?`${t} Luas asli = ${fmt(a0)}, luas bayangan = ${fmt(a1)}. Keliling asli = ${fmt(peri(pts))}, keliling bayangan = ${fmt(peri(im))}.`:t}}
+$('#gok').onclick=()=>{const i=+$('#gsel').value,p=S.pts[i],f=$('#gfb');if(!p)return;
+ const x=num($('#gx').value),y=num($('#gy').value);
+ if(isNaN(x)||isNaN(y)){f.className='note bad';f.textContent='Isi x dan y dengan angka.';return}
+ const q=T(p),ox=Math.abs(x-q.x)<.011,oy=Math.abs(y-q.y)<.011;
+ f.className='note '+(ox&&oy?'ok':'bad');
+ f.textContent=ox&&oy?`Benar! ${L[i]}′ = ${pt(q.x,q.y)}.`:ox?'Koordinat x sudah benar, y belum. Hitung lagi bagian y.':oy?'Koordinat y sudah benar, x belum. Hitung lagi bagian x.':'Belum tepat. Lihat rumus di panel Hasil, lalu coba lagi.'};
+
+/* ===== MODE TANTANGAN ===== */
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+function mkQ(){
+ const m=['translasi','refleksi','rotasi','dilatasi'][rnd(0,3)],P={mode:m,a:0,b:0,refl:'x',h:0,k:0,rcx:0,rcy:0,deg:90,dcx:0,dcy:0,f:2};let desc;
+ if(m=='translasi'){P.a=rnd(-5,5);P.b=rnd(-5,5);desc=`ditranslasikan oleh T(${fmt(P.a)}, ${fmt(P.b)})`}
+ else if(m=='refleksi'){P.refl=['x','y','yx'][rnd(0,2)];desc='dicerminkan terhadap '+{x:'sumbu-x',y:'sumbu-y',yx:'garis y = x'}[P.refl]}
+ else if(m=='rotasi'){P.deg=[90,180,270,-90][rnd(0,3)];desc=`diputar ${Math.abs(P.deg)}° ${P.deg>0?'berlawanan':'searah'} arah jarum jam dengan pusat O(0, 0)`}
+ else{P.f=[2,-1,.5,-2][rnd(0,3)];desc=`didilatasi dengan pusat O(0, 0) dan faktor skala k = ${fmt(P.f)}`}
+ const ax=rnd(-2,2),ay=rnd(-2,2),z=P.f==.5?2:1;
+ const pts=[{x:ax,y:ay},{x:ax+rnd(1,3),y:ay},{x:ax+rnd(0,2),y:ay+rnd(2,3)}].map(p=>({x:p.x*z,y:p.y*z}));
+ const t=rnd(0,2);
+ return{P,pts,t,done:false,text:`Segitiga ABC memiliki titik ${pts.map((p,i)=>L[i]+pt(p.x,p.y)).join(', ')}. Segitiga itu ${desc}. Tentukan koordinat ${L[t]}′.`}}
+let score=0,qi=0,qs=[];
+function showQ(){Q=qs[qi];$('#qh').textContent=`Soal ${qi+1} dari 5`;$('#qtext').textContent=Q.text;$('#qlab').textContent=Q.t>=0?L[Q.t]+'′':'';
+ $('#qx').value='';$('#qy').value='';$('#qfb').textContent='';$('#qchk').hidden=false;$('#qnext').hidden=true;draw()}
+$('#qstart').onclick=()=>{qs=[1,2,3,4,5].map(mkQ);qi=0;score=0;document.body.classList.add('qmode');showQ()};
+$('#qchk').onclick=()=>{const x=num($('#qx').value),y=num($('#qy').value),f=$('#qfb');
+ if(isNaN(x)||isNaN(y)){f.className='bad';f.textContent='Isi x dan y dengan angka.';return}
+ const q=tf(Q.pts[Q.t],Q.P),ok=Math.abs(x-q.x)<.011&&Math.abs(y-q.y)<.011;if(ok)score++;
+ f.className=ok?'ok':'bad';f.textContent=ok?`Benar! ${L[Q.t]}′ = ${pt(q.x,q.y)}.`:`Belum tepat. Jawaban yang benar: ${L[Q.t]}′ = ${pt(q.x,q.y)}.`;
+ Q.done=true;$('#qchk').hidden=true;$('#qnext').hidden=false;$('#qnext').textContent=qi<4?'Soal berikutnya':'Lihat skor';draw()};
+$('#qnext').onclick=()=>{if(qi<4){qi++;showQ();return}
+ $('#qh').textContent='Selesai';$('#qtext').textContent=`Skor akhir: ${score} dari 5.`+(score==5?' Luar biasa!':score>=3?' Bagus, terus berlatih.':' Coba lagi, pakai rumus di panel Hasil.');
+ $('#qfb').textContent='';$('#qnext').hidden=true;$('#qlab').textContent='';$('#qchk').hidden=true};
+$('#qexit').onclick=()=>{Q=null;document.body.classList.remove('qmode');sync()};
+
+new ResizeObserver(fit).observe(cv.parentElement);
+if(matchMedia)matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);
+build();fit();
+</script>
+</body></html>
